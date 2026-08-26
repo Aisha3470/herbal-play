@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صيدلية الطبيعة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --parchment:#F1E6C8;
+    --parchment-dark:#E2CFA0;
+    --parchment-deep:#D2B87E;
+    --ink:#2C2117;
+    --ink-soft:#4A3B2A;
+    --forest:#2F4C39;
+    --forest-light:#4A6B52;
+    --forest-dark:#1E3327;
+    --clay:#B1623B;
+    --clay-dark:#8C4A2B;
+    --gold:#C79A45;
+    --gold-light:#E4C374;
+    --sage:#8FA187;
+    --white-soft:#FBF6E9;
+    --error:#A63A3A;
+    --success:#3E7A4C;
+    --shadow: 0 8px 24px rgba(43,33,23,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top, var(--parchment-dark) 0%, var(--parchment) 45%, #C9AE72 100%);
+    font-family:'Tajawal',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  #app{
+    max-width:920px;
+    margin:0 auto;
+    padding:18px 16px 60px;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:'Aref Ruqaa', serif;
+  }
+  /* ===== Header ===== */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:linear-gradient(180deg, var(--forest-light), var(--forest));
+    color:var(--white-soft);
+    border-radius:16px;
+    padding:14px 20px;
+    box-shadow:var(--shadow);
+    border:2px solid var(--gold);
+    margin-bottom:20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .topbar::before{
+    content:"";
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(135deg, rgba(255,255,255,0.03) 0 10px, transparent 10px 20px);
+    pointer-events:none;
+  }
+  .topbar h1{
+    font-size:1.5rem;
+    margin:0;
+    letter-spacing:1px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .topbar .stats{
+    display:flex;
+    gap:14px;
+    align-items:center;
+    font-weight:700;
+    font-size:0.95rem;
+  }
+  .stat-pill{
+    background:rgba(0,0,0,0.2);
+    border:1px solid var(--gold);
+    border-radius:999px;
+    padding:5px 14px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .journal-btn{
+    background:var(--clay);
+    border:1px solid var(--gold-light);
+    color:var(--white-soft);
+    border-radius:999px;
+    padding:6px 14px;
+    cursor:pointer;
+    font-family:'Tajawal',sans-serif;
+    font-weight:700;
+    font-size:0.85rem;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .journal-btn:hover{ background:var(--clay-dark); transform:translateY(-1px); }
+
+  .progress-track{
+    height:10px;
+    background:rgba(0,0,0,0.25);
+    border-radius:999px;
+    overflow:hidden;
+    margin:10px 0 20px;
+    border:1px solid rgba(0,0,0,0.2);
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--gold), var(--gold-light));
+    transition:width .5s ease;
+  }
+
+  /* ===== Scroll / Parchment panel (signature element) ===== */
+  .scroll{
+    background:var(--white-soft);
+    background-image:
+      radial-gradient(circle at 10% 10%, rgba(177,98,59,0.06), transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(47,76,57,0.06), transparent 40%);
+    border-radius:10px;
+    border:2px solid var(--parchment-deep);
+    box-shadow:var(--shadow), inset 0 0 0 6px rgba(199,154,69,0.08);
+    padding:22px 24px;
+    position:relative;
+    margin-bottom:20px;
+    transform-origin:top center;
+    animation:unfurl .5s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .scroll::before, .scroll::after{
+    content:"";
+    position:absolute;
+    right:-6px; left:-6px;
+    height:14px;
+    background:linear-gradient(180deg, var(--clay-dark), var(--clay));
+    border-radius:8px;
+    box-shadow:0 2px 4px rgba(0,0,0,0.3);
+  }
+  .scroll::before{ top:-8px; }
+  .scroll::after{ bottom:-8px; }
+  @keyframes unfurl{
+    from{ transform:scaleY(0.05); opacity:0; }
+    to{ transform:scaleY(1); opacity:1; }
+  }
+  .scroll .tag{
+    display:inline-block;
+    background:var(--forest);
+    color:var(--white-soft);
+    font-weight:700;
+    font-size:0.75rem;
+    padding:4px 12px;
+    border-radius:999px;
+    margin-bottom:10px;
+    letter-spacing:0.5px;
+  }
+  .scroll h2{
+    margin:0 0 8px;
+    font-size:1.5rem;
+    color:var(--forest-dark);
+  }
+  .scroll p{
+    margin:6px 0;
+    line-height:1.9;
+    font-size:1rem;
+    color:var(--ink-soft);
+  }
+  .fact-box{
+    background:rgba(143,161,135,0.18);
+    border-right:4px solid var(--forest);
+    padding:10px 14px;
+    border-radius:6px;
+    margin-top:12px;
+    font-size:0.92rem;
+    line-height:1.8;
+  }
+  .fact-box b{ color:var(--forest-dark); }
+
+  /* ===== Patient card ===== */
+  .patient-card{
+    display:flex;
+    gap:18px;
+    align-items:center;
+  }
+  .patient-avatar{
+    font-size:3.2rem;
+    background:var(--parchment-dark);
+    border-radius:50%;
+    width:80px; height:80px;
+    display:flex; align-items:center; justify-content:center;
+    border:3px solid var(--gold);
+    flex-shrink:0;
+  }
+
+  /* ===== Shelf / options grid ===== */
+  .shelf{
+    background:
+      linear-gradient(180deg, transparent 0 78%, rgba(0,0,0,0.15) 78% 82%, transparent 82%),
+      repeating-linear-gradient(180deg, var(--clay-dark) 0 4px, var(--clay) 4px 90px);
+    border-radius:12px;
+    padding:22px 16px 30px;
+    border:2px solid var(--clay-dark);
+    box-shadow:var(--shadow);
+    margin-bottom:16px;
+  }
+  .options-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:14px;
+  }
+  @media (max-width:560px){
+    .options-grid{ grid-template-columns:repeat(2, 1fr); }
+  }
+  .jar{
+    background:var(--white-soft);
+    border:2px solid var(--gold);
+    border-radius:14px 14px 8px 8px;
+    padding:14px 8px 10px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    position:relative;
+  }
+  .jar::before{
+    content:"";
+    position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    width:36px; height:8px;
+    background:var(--clay-dark);
+    border-radius:3px 3px 0 0;
+  }
+  .jar:hover{ transform:translateY(-4px); box-shadow:0 10px 18px rgba(0,0,0,0.25); background:var(--parchment); }
+  .jar:active{ transform:translateY(-1px) scale(0.98); }
+  .jar .icon{ font-size:2.4rem; display:block; margin-bottom:6px; }
+  .jar .name{ font-weight:700; font-size:0.95rem; color:var(--ink); }
+  .jar.correct-flash{ animation:goodPulse .6s ease; border-color:var(--success); background:#e4f2e6; }
+  .jar.wrong-flash{ animation:shake .45s ease; border-color:var(--error); background:#f6e3e1; }
+  @keyframes goodPulse{ 0%{transform:scale(1);} 40%{transform:scale(1.08);} 100%{transform:scale(1);} }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} }
+
+  .hint-msg{
+    text-align:center;
+    font-weight:700;
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:12px;
+    min-height:20px;
+  }
+  .hint-msg.err{ background:#f6e3e1; color:var(--error); border:1px solid var(--error); }
+  .hint-msg.ok{ background:#e4f2e6; color:var(--success); border:1px solid var(--success); }
+
+  /* ===== Mortar & pestle signature animation ===== */
+  .mortar-stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:30px 10px;
+  }
+  .mortar-wrap{
+    position:relative;
+    font-size:5rem;
+    line-height:1;
+  }
+  .pestle{
+    position:absolute;
+    top:-30px; right:0px;
+    font-size:2.6rem;
+    transform-origin:70% 90%;
+    animation:grind 0.9s ease-in-out infinite;
+  }
+  @keyframes grind{
+    0%{ transform:rotate(-18deg) translateY(0); }
+    50%{ transform:rotate(10deg) translateY(4px); }
+    100%{ transform:rotate(-18deg) translateY(0); }
+  }
+  .grinding-text{
+    margin-top:14px;
+    font-weight:700;
+    color:var(--forest-dark);
+    font-family:'Aref Ruqaa', serif;
+    font-size:1.3rem;
+  }
+
+  /* ===== Buttons ===== */
+  .btn{
+    font-family:'Tajawal',sans-serif;
+    font-weight:700;
+    border:none;
+    border-radius:10px;
+    padding:12px 26px;
+    font-size:1rem;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 4px 0 rgba(0,0,0,0.25);
+  }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn:active{ transform:translateY(1px); box-shadow:0 2px 0 rgba(0,0,0,0.25); }
+  .btn-primary{ background:var(--forest); color:var(--white-soft); }
+  .btn-primary:hover{ background:var(--forest-light); }
+  .btn-gold{ background:var(--gold); color:var(--ink); }
+  .btn-gold:hover{ background:var(--gold-light); }
+  .btn-row{ display:flex; justify-content:center; gap:12px; margin-top:14px; flex-wrap:wrap; }
+
+  /* ===== Intro ===== */
+  .intro-hero{
+    text-align:center;
+    padding:20px 10px 6px;
+  }
+  .intro-hero .big-icon{ font-size:4rem; }
+  .intro-hero h1{
+    font-size:2.4rem;
+    color:var(--forest-dark);
+    margin:6px 0 4px;
+  }
+  .intro-hero p.sub{
+    color:var(--ink-soft);
+    max-width:520px;
+    margin:0 auto 18px;
+    line-height:1.9;
+  }
+  .rules-list{
+    display:grid;
+    gap:10px;
+    margin:16px 0 20px;
+  }
+  .rule-item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    background:rgba(143,161,135,0.15);
+    border-radius:10px;
+    padding:10px 14px;
+  }
+  .rule-item .num{
+    background:var(--forest);
+    color:var(--white-soft);
+    width:26px; height:26px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:0.85rem; flex-shrink:0;
+  }
+
+  /* ===== Feedback / results ===== */
+  .result-badge{
+    text-align:center;
+    font-size:3rem;
+    margin-bottom:6px;
+  }
+  .journal-entry{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    background:rgba(199,154,69,0.12);
+    border:1px solid var(--gold);
+    border-radius:10px;
+    padding:10px 14px;
+    margin-bottom:10px;
+  }
+  .journal-entry .icon{ font-size:1.8rem; }
+  .journal-entry .info b{ display:block; color:var(--forest-dark); }
+  .journal-entry .info span{ font-size:0.85rem; color:var(--ink-soft); }
+
+  /* ===== Modal (journal) ===== */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(20,15,10,0.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:50;
+    padding:16px;
+    animation:fadeIn .2s ease;
+  }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+  .modal-box{
+    background:var(--white-soft);
+    border-radius:14px;
+    border:3px solid var(--gold);
+    max-width:560px;
+    width:100%;
+    max-height:80vh;
+    overflow-y:auto;
+    padding:20px;
+    box-shadow:var(--shadow);
+  }
+  .modal-box h2{ margin-top:0; color:var(--forest-dark); text-align:center; }
+  .close-x{
+    float:left;
+    background:var(--clay);
+    color:var(--white-soft);
+    border:none;
+    border-radius:50%;
+    width:30px; height:30px;
+    cursor:pointer;
+    font-weight:700;
+  }
+
+  /* ===== Summary ===== */
+  .summary-title{
+    text-align:center;
+    font-size:1.8rem;
+    color:var(--forest-dark);
+    margin-bottom:4px;
+  }
+  .score-circle{
+    width:140px; height:140px;
+    border-radius:50%;
+    background:linear-gradient(180deg, var(--gold-light), var(--gold));
+    border:4px solid var(--forest);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    margin:16px auto;
+    box-shadow:var(--shadow);
+  }
+  .score-circle .num{ font-size:2.2rem; font-weight:900; color:var(--ink); }
+  .score-circle .lbl{ font-size:0.8rem; color:var(--ink-soft); }
+
+  .footer-note{
+    text-align:center;
+    font-size:0.8rem;
+    color:var(--ink-soft);
+    margin-top:24px;
+    opacity:0.7;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============ DATA ============ */
+const PLANTS = [
+  {id:'willow', name:'الصفصاف', icon:'🌳', part:'bark', partName:'اللحاء',
+   symptom:'صداع شديد ونابض', patient:'التاجر يوسف', avatar:'🧔',
+   patientDesc:'يشتكي من صداع قوي في مقدمة رأسه منذ يومين، ويطلب علاجاً يخفف الألم بسرعة.',
+   introFact:'الحضارات القديمة، كالمصريين والإغريق، كانت تلاحظ أن بعض النباتات تخفف الألم والحرارة، فتوارثت هذا العلم جيلاً بعد جيل.',
+   plantFact:'لحاء شجرة الصفصاف يحتوي على مادة "السالسين"، وهي المادة الطبيعية التي استُلهم منها الأسبرين الحديث لتسكين الألم وخفض الحرارة.',
+   partFact:'المادة الفعالة المسكّنة تتركز في القشرة الداخلية (اللحاء) لجذع وأغصان الشجرة، لذلك يُقشَّر اللحاء ويُغلى لصنع الشراب العلاجي.'},
+
+  {id:'chamomile', name:'البابونج', icon:'🌼', part:'flowers', partName:'الأزهار',
+   symptom:'أرق وصعوبة في النوم', patient:'الجدة سلمى', avatar:'👵',
+   patientDesc:'تقول إنها تقلّب في فراشها ليالي كاملة دون أن يغمض لها جفن، وتشعر بالتوتر عند المساء.',
+   introFact:'العلاج بالروائح والأعشاب المهدّئة كان من أقدم وسائل علاج الأرق، حيث لاحظ القدماء أن بعض الزهور تبعث على الاسترخاء.',
+   plantFact:'زهور البابونج تحتوي على مركّبات مهدّئة تساعد على إرخاء الجسم والعقل، وقد استُخدمت منذ آلاف السنين كمشروب للنوم الهادئ.',
+   partFact:'الأزهار الصغيرة الصفراء والبيضاء هي الجزء الذي يُجفَّف ويُنقَع في الماء الساخن لصنع شاي البابونج المهدئ.'},
+
+  {id:'ginger', name:'الزنجبيل', icon:'🫚', part:'root', partName:'الجذور',
+   symptom:'غثيان ودوار', patient:'البحّار عمر', avatar:'🧑‍🦱',
+   patientDesc:'عاد لتوّه من رحلة بحرية طويلة ويشعر بدوار وغثيان شديدين لا يستطيع معهما الأكل.',
+   introFact:'كان البحّارة والمسافرون قديماً يحملون معهم أعشاباً معينة لمواجهة دوار السفر والغثيان أثناء الرحلات الطويلة.',
+   plantFact:'جذور الزنجبيل تحتوي على زيوت طبيعية تهدئ المعدة وتخفف من الشعور بالغثيان والدوار.',
+   partFact:'الجذمور (الجذر السميك) هو الجزء الذي يُبشَر أو يُغلى، لأن المادة الفعالة تتركز داخل هذا الجذر الليفي.'},
+
+  {id:'thyme', name:'الزعتر', icon:'🌿', part:'leaves', partName:'الأوراق',
+   symptom:'سعال والتهاب في الحلق', patient:'الراعي خالد', avatar:'🧑‍🌾',
+   patientDesc:'يسعل بشدة منذ أيام بسبب برد الجبال، ويشعر بحرقة في حلقه.',
+   introFact:'النباتات العطرية ذات الرائحة القوية غالباً ما تحتوي على زيوت طبيعية مضادة للجراثيم، وقد لاحظ الأقدمون فائدتها لأمراض الصدر.',
+   plantFact:'أوراق الزعتر غنية بزيت "الثيمول" الذي يساعد على طرد البلغم وتهدئة السعال والتهاب الحلق.',
+   partFact:'الأوراق الصغيرة الخضراء هي التي تحوي الزيت العطري، لذلك تُجفَّف وتُنقَع لصنع شراب مهدئ للصدر.'},
+
+  {id:'aloe', name:'الصبار', icon:'🪴', part:'leaves', partName:'الأوراق (العصارة)',
+   symptom:'حروق وجروح جلدية', patient:'الخبّازة فاطمة', avatar:'👩‍🍳',
+   patientDesc:'احترقت يدها أثناء العمل قرب الفرن وتشكو من احمرار وألم في الجلد.',
+   introFact:'كانت النباتات ذات العصارة الهلامية تُستخدم قديماً كضمّادات طبيعية لتهدئة الجلد المتضرر وتسريع التئامه.',
+   plantFact:'عصارة الصبار الهلامية معروفة منذ العصور القديمة (استخدمها المصريون القدماء) لتبريد الجلد وتسريع شفاء الحروق والجروح البسيطة.',
+   partFact:'الأوراق السميكة هي التي تُقطع لاستخراج الهلام (الجل) الشفاف من داخلها، وهو الجزء ذو الأثر العلاجي.'},
+
+  {id:'lavender', name:'اللافندر', icon:'💐', part:'flowers', partName:'الأزهار',
+   symptom:'قلق وتوتر شديد', patient:'الكاتب إبراهيم', avatar:'🧑‍💼',
+   patientDesc:'يشعر بتوتر وقلق مستمرَّين منذ أيام، وتسارع في ضربات القلب دون سبب واضح.',
+   introFact:'الروائح العطرية النباتية استُخدمت منذ القدم للتأثير على المزاج والحالة النفسية، وهو ما نعرفه اليوم بالعلاج بالروائح.',
+   plantFact:'أزهار اللافندر البنفسجية تحتوي على زيوت عطرية لها أثر مهدئ للأعصاب، ورائحتها وحدها قد تساعد على تقليل التوتر.',
+   partFact:'الأزهار الأرجوانية العطرية هي الجزء الذي يُجفَّف أو يُستخلص منه الزيت العطري المستخدم للاسترخاء.'},
+
+  {id:'licorice', name:'عرق السوس', icon:'🌾', part:'root', partName:'الجذور',
+   symptom:'حرقة وقرحة في المعدة', patient:'الحارس مبارك', avatar:'👴',
+   patientDesc:'يشكو من حرقة مؤلمة في معدته بعد الوجبات، وقد ساءت حالته منذ أسابيع.',
+   introFact:'بعض النباتات ذات الطعم الحلو المميز كانت تُستخدم قديماً لتهدئة الجهاز الهضمي وتلطيف بطانة المعدة.',
+   plantFact:'جذور عرق السوس تحتوي على مركبات تساعد على تهدئة بطانة المعدة وتخفيف الحموضة والحرقة.',
+   partFact:'الجذور الطويلة تحت الأرض هي التي تُجفَّف وتُطحن أو تُمضغ للاستفادة من مفعولها المهدئ للمعدة.'},
+
+  {id:'cinchona', name:'شجرة الكينا', icon:'🌲', part:'bark', partName:'اللحاء',
+   symptom:'حمّى مرتفعة وقشعريرة', patient:'الجندي طارق', avatar:'🪖',
+   patientDesc:'يعاني من حمّى شديدة وقشعريرة متكررة بعد عودته من أرض رطبة كثيرة المستنقعات.',
+   introFact:'الحمّيات الغامضة كانت من أخطر الأمراض قديماً، وقد اكتشف السكان الأصليون في أمريكا الجنوبية علاجاً طبيعياً فعّالاً لها من لحاء شجرة معينة.',
+   plantFact:'لحاء شجرة الكينا يحتوي على مادة "الكينين"، وهي المادة التي استُخدمت تاريخياً لعلاج الحمّى الناتجة عن الملاريا.',
+   partFact:'القشرة الخارجية الصلبة (اللحاء) لجذع الشجرة هي التي تُجفَّف وتُطحن لاستخلاص المادة الفعالة الخافضة للحمّى.'},
+];
+
+const PART_OPTIONS = [
+  {id:'bark', name:'اللحاء (قشرة الجذع)', icon:'🪵'},
+  {id:'leaves', name:'الأوراق', icon:'🍃'},
+  {id:'root', name:'الجذور', icon:'🥕'},
+  {id:'flowers', name:'الأزهار', icon:'🌸'},
+];
+
+const TOTAL_ROUNDS = 6;
+
+/* ============ STATE ============ */
+let state = {
+  screen: 'intro',      // intro | round | summary
+  phase: 'patient',     // patient | plantChoice | partChoice | feedback
+  roundOrder: [],
+  roundIndex: 0,
+  score: 0,
+  attemptsThisStep: 0,
+  journal: [],           // learned plant ids
+  plantOptions: [],
+  hint: {type:'', msg:''},
+  showJournalModal: false,
+};
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function startGame(){
+  state.roundOrder = shuffle(PLANTS.map(p=>p.id)).slice(0, TOTAL_ROUNDS);
+  state.roundIndex = 0;
+  state.score = 0;
+  state.journal = [];
+  state.screen = 'round';
+  beginRound();
+}
+
+function currentPlant(){
+  return PLANTS.find(p=>p.id===state.roundOrder[state.roundIndex]);
+}
+
+function beginRound(){
+  state.phase='patient';
+  state.attemptsThisStep=0;
+  state.hint={type:'',msg:''};
+  const cp = currentPlant();
+  const distractors = shuffle(PLANTS.filter(p=>p.id!==cp.id)).slice(0,5);
+  state.plantOptions = shuffle([cp, ...distractors]);
+  render();
+}
+
+function toStep(step){
+  state.phase = step;
+  state.attemptsThisStep = 0;
+  state.hint = {type:'', msg:''};
+  render();
+}
+
+function choosePlant(id){
+  const cp = currentPlant();
+  const jarEl = document.getElementById('jar-'+id);
+  if(id===cp.id){
+    if(jarEl) jarEl.classList.add('correct-flash');
+    if(state.attemptsThisStep===0) state.score += 5;
+    else state.score += 2;
+    state.hint = {type:'ok', msg:'أحسنت! هذه هي النبتة الصحيحة 🌿'};
+    render();
+    setTimeout(()=> toStep('partChoice'), 700);
+  } else {
+    state.attemptsThisStep++;
+    if(jarEl) jarEl.classList.add('wrong-flash');
+    state.hint = {type:'err', msg:'هذه ليست النبتة المناسبة لهذه الحالة، فكّر في الأعراض جيداً وحاول مجدداً.'};
+    render();
+  }
+}
+
+function choosePart(id){
+  const cp = currentPlant();
+  if(id===cp.part){
+    if(state.attemptsThisStep===0) state.score += 5;
+    else state.score += 2;
+    state.hint = {type:'ok', msg:'ممتاز! هذا هو الجزء الصحيح 🌟'};
+    if(!state.journal.includes(cp.id)) state.journal.push(cp.id);
+    render();
+    setTimeout(()=> toStep('feedback'), 900);
+  } else {
+    state.attemptsThisStep++;
+    state.hint = {type:'err', msg:'هذا الجزء لا يحتوي على المادة العلاجية المطلوبة. جرّب جزءاً آخر.'};
+    render();
+  }
+}
+
+function nextRound(){
+  if(state.roundIndex < state.roundOrder.length-1){
+    state.roundIndex++;
+    beginRound();
+  } else {
+    state.screen = 'summary';
+    render();
+  }
+}
+
+function restartGame(){
+  state = {...state, screen:'intro', phase:'patient', journal:[], score:0, roundIndex:0, showJournalModal:false};
+  render();
+}
+
+/* ============ RENDER ============ */
+function render(){
+  const app = document.getElementById('app');
+  let html = '';
+
+  if(state.screen==='intro'){
+    html = renderIntro();
+  } else if(state.screen==='round'){
+    html = renderTopbar() + renderRound();
+  } else if(state.screen==='summary'){
+    html = renderTopbar(true) + renderSummary();
+  }
+
+  if(state.showJournalModal){
+    html += renderJournalModal();
+  }
+
+  app.innerHTML = html;
+}
+
+function renderTopbar(hideProgress){
+  const pct = state.screen==='round' ? Math.round((state.roundIndex)/state.roundOrder.length*100) : 100;
+  return `
+  <div class="topbar">
+    <h1>🏺 صيدلية الطبيعة</h1>
+    <div class="stats">
+      <span class="stat-pill">⭐ ${state.score} نقطة</span>
+      ${state.screen==='round' ? `<span class="stat-pill">🧾 ${state.roundIndex+1} / ${state.roundOrder.length}</span>` : ''}
+      <button class="journal-btn" onclick="toggleJournal()">📖 دفتر الطبيب</button>
+    </div>
+  </div>
+  ${!hideProgress ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
+  `;
+}
+
+function renderIntro(){
+  return `
+  <div class="scroll intro-hero">
+    <div class="big-icon">🏺🌿</div>
+    <h1>صيدلية الطبيعة</h1>
+    <p class="sub">
+      تقمّص دور "الحكيم الصيدلاني" في زمن قديم، حيث يأتيك المرضى واحداً تلو الآخر
+      يطلبون الشفاء. مهمتك أن تصغي لأعراضهم، وتختار من رفوف الصيدلية النبتة الصحيحة،
+      ثم تستخلص منها الجزء الصحيح الذي يحمل سرّ العلاج.
+    </p>
+    <div class="rules-list">
+      <div class="rule-item"><span class="num">1</span><span>استمع إلى وصف المريض لأعراضه بعناية.</span></div>
+      <div class="rule-item"><span class="num">2</span><span>اقرأ المعلومة العلمية المرافقة قبل كل خطوة، فهي مفتاح الإجابة الصحيحة.</span></div>
+      <div class="rule-item"><span class="num">3</span><span>اختر النبتة المناسبة من الرف، ثم حدد الجزء الصحيح منها (لحاء، أوراق، جذور، أزهار).</span></div>
+      <div class="rule-item"><span class="num">4</span><span>كل نبتة تتعلمها تُضاف إلى "دفتر الطبيب" الخاص بك لتراجعها متى شئت.</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="startGame()">ابدأ رحلة العلاج 🌱</button>
+  </div>
+  <p class="footer-note">لعبة تعليمية مستوحاة من الطب الشعبي القديم — لأغراض تعليمية وترفيهية فقط.</p>
+  `;
+}
+
+function renderRound(){
+  const cp = currentPlant();
+
+  if(state.phase==='patient'){
+    return `
+    <div class="scroll">
+      <span class="tag">مريض جديد وصل إلى الصيدلية</span>
+      <div class="patient-card">
+        <div class="patient-avatar">${cp.avatar}</div>
+        <div>
+          <h2>${cp.patient}</h2>
+          <p><b>الشكوى:</b> ${cp.symptom}</p>
+          <p>${cp.patientDesc}</p>
+        </div>
+      </div>
+      <div class="fact-box"><b>معلومة قبل أن تبدأ: </b>${cp.introFact}</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="toStep('plantChoice')">افحص الحالة وابدأ العلاج 🔍</button>
+      </div>
+    </div>`;
+  }
+
+  if(state.phase==='plantChoice'){
+    return `
+    <div class="scroll">
+      <span class="tag">الخطوة الأولى: اختيار النبتة</span>
+      <h2>أي نبتة تناسب حالة "${cp.patient}"؟</h2>
+      <div class="fact-box">
+        كان الحكماء القدامى يربطون كل عرض بنبتة معينة عبر الملاحظة والتجربة على مرّ الأجيال.
+        فكّر في أعراض المريض ( <b>${cp.symptom}</b> ) واختر النبتة الأقرب لعلاجها من الرف أدناه.
+      </div>
+    </div>
+    <div id="hint-box" class="hint-msg ${state.hint.type==='err'?'err':state.hint.type==='ok'?'ok':''}">${state.hint.msg||'&nbsp;'}</div>
+    <div class="shelf">
+      <div class="options-grid">
+        ${state.plantOptions.map(p=>`
+          <div class="jar" id="jar-${p.id}" onclick="choosePlant('${p.id}')">
+            <span class="icon">${p.icon}</span>
+            <span class="name">${p.name}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  if(state.phase==='partChoice'){
+    return `
+    <div class="scroll">
+      <span class="tag">الخطوة الثانية: استخلاص الجزء الصحيح</span>
+      <h2>أحسنت باختيار "${cp.name}" ${cp.icon}</h2>
+      <div class="fact-box"><b>معلومة مهمة: </b>${cp.plantFact}
+      <br><br>لكن ليس كل أجزاء النبتة تحمل المادة الفعالة — كل نبات يخزّن مركّباته العلاجية
+      في جزء محدد منه (لحاء، أوراق، جذور، أو أزهار). أي جزء تختار لهذه الحالة؟</div>
+    </div>
+    <div id="hint-box" class="hint-msg ${state.hint.type==='err'?'err':state.hint.type==='ok'?'ok':''}">${state.hint.msg||'&nbsp;'}</div>
+    <div class="shelf">
+      <div class="options-grid">
+        ${PART_OPTIONS.map(part=>`
+          <div class="jar" id="part-${part.id}" onclick="choosePart('${part.id}')">
+            <span class="icon">${part.icon}</span>
+            <span class="name">${part.name}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="mortar-stage">
+      <div class="mortar-wrap">
+        🥣<span class="pestle">🥄</span>
+      </div>
+      <div class="grinding-text">جاري تحضير الوصفة في الهاون...</div>
+    </div>`;
+  }
+
+  if(state.phase==='feedback'){
+    const isLast = state.roundIndex === state.roundOrder.length-1;
+    return `
+    <div class="scroll">
+      <div class="result-badge">✅🌿</div>
+      <h2 style="text-align:center;">تم شفاء ${cp.patient} بنجاح!</h2>
+      <div class="journal-entry">
+        <span class="icon">${cp.icon}</span>
+        <div class="info">
+          <b>${cp.name} — ${cp.partName}</b>
+          <span>علاج: ${cp.symptom}</span>
+        </div>
+      </div>
+      <div class="fact-box">${cp.partFact}</div>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="nextRound()">
+          ${isLast ? 'اعرض نتيجتي النهائية 🏆' : 'استقبل المريض التالي ➡️'}
+        </button>
+      </div>
+    </div>`;
+  }
+  return '';
+}
+
+function renderSummary(){
+  const maxScore = state.roundOrder.length * 10;
+  const pct = Math.round(state.score/maxScore*100);
+  let title = 'متدرّب في الصيدلية';
+  let titleIcon = '🌱';
+  if(pct>=90){ title='حكيم الصيدلية الأعظم'; titleIcon='👑'; }
+  else if(pct>=70){ title='صيدلاني بارع'; titleIcon='🌿'; }
+  else if(pct>=50){ title='طبيب ناشئ واعد'; titleIcon='🧑‍⚕️'; }
+
+  return `
+  <div class="scroll" style="text-align:center;">
+    <div style="font-size:3rem;">${titleIcon}</div>
+    <h2 class="summary-title">انتهت المناوبة!</h2>
+    <p>لقد عالجت ${state.roundOrder.length} مرضى في صيدلية الطبيعة.</p>
+    <div class="score-circle">
+      <div class="num">${state.score}</div>
+      <div class="lbl">من ${maxScore} نقطة</div>
+    </div>
+    <p style="font-family:'Aref Ruqaa',serif; font-size:1.3rem; color:var(--forest-dark);">
+      لقبك اليوم: «${title}»
+    </p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="toggleJournal()">📖 راجع دفتر الطبيب</button>
+      <button class="btn btn-gold" onclick="startGame()">مناوبة جديدة 🔄</button>
+    </div>
+  </div>
+  <p class="footer-note">استخدم الأزرار أعلاه لمراجعة ما تعلمته أو خوض جولة جديدة بمرضى مختلفين.</p>
+  `;
+}
+
+function toggleJournal(){
+  state.showJournalModal = !state.showJournalModal;
+  render();
+}
+
+function renderJournalModal(){
+  const entries = state.journal.length
+    ? state.journal.map(id=>{
+        const p = PLANTS.find(x=>x.id===id);
+        return `<div class="journal-entry">
+          <span class="icon">${p.icon}</span>
+          <div class="info">
+            <b>${p.name} — ${p.partName}</b>
+            <span>يُستخدم لعلاج: ${p.symptom}</span>
+          </div>
+        </div>`;
+      }).join('')
+    : `<p style="text-align:center;color:var(--ink-soft);">لم تتعلم أي وصفة بعد. ابدأ رحلتك في الصيدلية!</p>`;
+
+  return `
+  <div class="modal-overlay" onclick="if(event.target===this) toggleJournal()">
+    <div class="modal-box">
+      <button class="close-x" onclick="toggleJournal()">✕</button>
+      <h2>📖 دفتر الطبيب الحكيم</h2>
+      ${entries}
+    </div>
+  </div>`;
+}
+
+/* init */
+render();
+</script>
+</body>
+</html>
